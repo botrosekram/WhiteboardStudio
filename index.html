@@ -6171,7 +6171,8 @@ Q('#bFont').onclick = () => openFontDialog();
 </script>
 <script>(function () {
   const $ = s => document.querySelector(s), body = document.body;
-  const mq = matchMedia('(max-width:820px), (max-height:500px) and (pointer:coarse)');
+  const mq = matchMedia('(max-width:980px), (max-height:500px) and (pointer:coarse)');
+  function shouldMob(){ try{ if((window.innerWidth||0) <= 980) return true; }catch(e){} return !!(mq && mq.matches); }
   const top = $('#top'), app = $('#app');
   const bar = document.createElement('nav'); bar.id = 'mBar'; app.appendChild(bar);
   const ORDER = ['bAdd', 'mbScenes', 'mbProps', 'bExport', '|', 'bCopy', 'bPasteItems', 'bGroup', 'bUngroup', '|', 'bBg', 'bHand', 'bAudio', 'bMark', 'bPacks', 'bAI', '|', 'bNew', 'bSample', 'bOpen', 'bPaste', 'bSave', 'bSaveAs', 'bTpl', 'bFont', 'bAbout'];
@@ -6227,26 +6228,13 @@ Q('#bFont').onclick = () => openFontDialog();
     bar.innerHTML = '';
   }
   function orient() { body.classList.toggle('land', innerWidth > innerHeight); setTimeout(() => { try { fitHost(); } catch (e) { } window.dispatchEvent(new Event('resize')); }, 60); }
-  function apply() {
-    const mob = shouldMob();
-    if (mob) { if (!body.classList.contains('mob')) enter(); }
-    else { if (body.classList.contains('mob')) leave(); }
-    orient();
-    const modeBtn=document.getElementById('bMode'); if(modeBtn){ modeBtn.innerHTML = body.classList.contains('mob') ? '<i>🖥</i><span>سطح مكتب</span>' : '<i>📱</i><span>موبايل</span>'; }
-    try{ window.dispatchEvent(new Event('resize')); }catch(e){}
-  }
+  function apply() { shouldMob() ? (body.classList.contains('mob') || enter()) : (body.classList.contains('mob') && leave()); }
   mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
   window.addEventListener('resize', () => { if (body.classList.contains('mob')) orient(); });
-  window.addEventListener('orientationchange', () => setTimeout(() => { if (body.classList.contains('mob')) { orient(); apply(); } }, 60));
-  // زر تبديل الوضع (موبايل/كمبيوتر)
-  const modeBtn=document.createElement('button'); modeBtn.id='bMode'; modeBtn.title='تبديل واجهة موبايل/كمبيوتر';
-  modeBtn.onclick=()=>{ const next = body.classList.contains('mob') ? 'desktop' : 'mobile'; try{localStorage.setItem(forceKey,next);}catch(e){} apply(); };
-  const topGrow = top.querySelector('.grow'); if(topGrow) topGrow.before(modeBtn); else top.appendChild(modeBtn);
-  // زر الوضع داخل شريط الموبايل
-  const mbMode = mk('mbMode','🖥','الوضع'); mbMode.onclick=modeBtn.onclick;
-  // يضاف عند enter عبر ORDER? نضيفه لاحقا بشكل آمن
-  const _oldEnter = enter;
-  enter = function(){ _oldEnter(); if(!bar.querySelector('#mbMode')) bar.appendChild(mbMode); };
+  window.addEventListener('orientationchange', () => setTimeout(() => { if (body.classList.contains('mob')) orient(); }, 200));
+  // اغلق الدرج بعد اختيار مشهد/اضافة أمر ثقيل، وافتح الخصائص عند تحديد عنصر على الشاشة
+  $('#host').addEventListener('pointerup', () => { if (body.classList.contains('mob') && body.classList.contains('sheet-left')) sheet(null); });
+  ['bNew', 'bSample', 'bAI', 'bPacks', 'bAbout', 'bHand', 'bBg', 'bMark'].forEach(id => { const b = $('#' + id); b && b.addEventListener('click', () => { if (body.classList.contains('mob')) sheet(null); }); });
   apply();
 })();
 </script></body>
